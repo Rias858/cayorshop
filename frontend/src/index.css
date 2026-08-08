@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cayor-sand text-cayor-charcoal dark:bg-cayor-ink dark:text-cayor-sand font-sans antialiased transition-colors duration-300;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  ::selection {
+    @apply bg-cayor-gold/40;
+  }
+  *:focus-visible {
+    outline: 2px solid #E8A33D;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-shop {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-cayor-blue px-5 py-2.5 text-sm font-semibold text-white
+           shadow-sm transition-all hover:bg-cayor-night active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-cayor-gold px-5 py-2.5 text-sm font-semibold text-cayor-night
+           shadow-sm transition-all hover:bg-cayor-goldDark hover:text-white active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-cayor-blue/30 dark:border-white/20 px-5 py-2.5 text-sm font-semibold
+           text-cayor-blue dark:text-cayor-sand transition-all hover:bg-cayor-blue/5 dark:hover:bg-white/5 active:scale-[0.98];
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-cayor-coral px-4 py-2 text-sm font-semibold text-white
+           shadow-sm transition-all hover:bg-cayor-coralDark active:scale-[0.98];
+  }
+
+  .card {
+    @apply bg-white dark:bg-cayor-surfaceDark rounded-xl2 shadow-card border border-black/5 dark:border-cayor-borderDark;
+  }
+
+  .input-field {
+    @apply w-full rounded-md border border-black/10 dark:border-cayor-borderDark bg-white dark:bg-cayor-surfaceDark
+           px-3.5 py-2.5 text-sm text-cayor-charcoal dark:text-cayor-sand placeholder:text-cayor-charcoal/40 dark:placeholder:text-cayor-sand/40
+           focus:border-cayor-blue focus:ring-2 focus:ring-cayor-blue/20 outline-none transition;
+  }
+  .label-field {
+    @apply block text-xs font-semibold uppercase tracking-wide text-cayor-charcoal/60 dark:text-cayor-sand/60 mb-1.5;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+}
+
+/* Motif signature "wax" — losanges tissés, utilisé avec parcimonie */
+.wax-strip {
+  height: 8px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    #E8A33D 0px, #E8A33D 8px,
+    #E0633B 8px, #E0633B 16px,
+    #2F4C86 16px, #2F4C86 24px
+  );
+}
+
+.wax-pattern-bg {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px,
+    transparent 1px, transparent 22px
+  ),
+  repeating-linear-gradient(
+    -45deg,
+    rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px,
+    transparent 1px, transparent 22px
+  );
+}
+
+/* Scrollbar discrète */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(47,76,134,0.25); border-radius: 999px; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(247,243,236,0.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
