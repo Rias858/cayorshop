@@ -34,4 +34,27 @@ adminApi.interceptors.response.use(
   }
 );
 
+// Instance livreur : utilisée uniquement par le portail livreur.
+export const delivererApi = axios.create({ baseURL: "/api" });
+
+delivererApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem("cayorshop_deliverer_token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+delivererApi.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 401 && window.location.pathname.startsWith("/livreur")) {
+      localStorage.removeItem("cayorshop_deliverer_token");
+      localStorage.removeItem("cayorshop_deliverer");
+      if (!window.location.pathname.includes("/livreur/login")) {
+        window.location.href = "/livreur/login";
+      }
+    }
+    return Promise.reject(err);
+  }
+);
+
 export default api;

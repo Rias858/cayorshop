@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { User, Save, Loader2, Package, LogOut } from "lucide-react";
+import { User, Save, Loader2, Package, LogOut, Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
 
 export default function Account() {
   const { customer, updateCustomerLocal, logoutCustomer } = useAuth();
+  const [loyalty, setLoyalty] = useState(null);
   const [form, setForm] = useState({
     name: customer?.name || "",
     phone: customer?.phone || "",
@@ -14,6 +15,10 @@ export default function Account() {
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    api.get("/loyalty/me").then((res) => setLoyalty(res.data)).catch(() => {});
+  }, []);
 
   function handleChange(e) {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -44,6 +49,18 @@ export default function Account() {
           <p className="text-sm text-cayor-charcoal/60 dark:text-cayor-sand/60">{customer?.email}</p>
         </div>
       </div>
+
+      {loyalty && (
+        <Link to="/fidelite" className="card p-4 mb-6 flex items-center gap-3 hover:shadow-cardHover transition-shadow">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full shrink-0" style={{ backgroundColor: `${loyalty.tier.color}22`, color: loyalty.tier.color }}>
+            <Sparkles size={18} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold">Palier {loyalty.tier.name} · {loyalty.loyalty_points} points</p>
+            <p className="text-xs text-cayor-charcoal/55 dark:text-cayor-sand/55">Voir le programme Teranga Rewards →</p>
+          </div>
+        </Link>
+      )}
 
       <div className="flex gap-3 mb-6">
         <Link to="/mes-commandes" className="btn-outline text-sm !py-2"><Package size={15} /> Mes commandes</Link>

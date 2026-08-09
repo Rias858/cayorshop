@@ -40,7 +40,42 @@ export const ORDER_STATUS_COLORS = {
 };
 
 export const PAYMENT_METHOD_LABELS = {
-  cod: "Paiement à la livraison",
   wave: "Wave",
   orange_money: "Orange Money",
 };
+
+export const PAYMENT_STATUS_LABELS = {
+  en_attente_paiement: "En attente de paiement",
+  en_attente: "En attente",
+  paye: "Payé",
+  echoue: "Échoué",
+};
+
+export const REVIEW_STATUS_LABELS = {
+  en_attente: "En attente",
+  approuve: "Approuvé",
+  rejete: "Rejeté",
+};
+
+export const CONTACT_STATUS_LABELS = {
+  nouveau: "Nouveau",
+  lu: "Lu",
+  traite: "Traité",
+};
+
+// Coordonnées par défaut : centre de Thiès, Sénégal
+export const THIES_CENTER = { lat: 14.7910, lng: -16.9359 };
+
+export function googleMapsLink(lat, lng) {
+  return `https://www.google.com/maps?q=${lat},${lng}`;
+}
+
+export function wazeLink(lat, lng) {
+  return `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+}
+
+export function whatsappLink(phone, message = "") {
+  const clean = (phone || "").replace(/\D/g, "");
+  const withCountry = clean.startsWith("221") ? clean : `221${clean.replace(/^0/, "")}`;
+  return `https://wa.me/${withCountry}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { CheckCircle2, Copy, Check } from "lucide-react";
+import { CheckCircle2, Copy, Check, ShieldCheck } from "lucide-react";
 import api from "../api/axios";
 import Loader from "../components/Loader";
 import { formatPrice, formatDateTime, PAYMENT_METHOD_LABELS } from "../utils/format";
@@ -59,6 +59,29 @@ export default function OrderConfirmation() {
         </div>
         <p className="text-xs text-cayor-charcoal/60 dark:text-cayor-sand/60 bg-cayor-goldSoft dark:bg-cayor-gold/10 rounded-md p-3">
           Conservez ce numéro : il vous permet de suivre votre commande à tout moment depuis la page « Suivre ma commande ».
+        </p>
+      </div>
+
+      <div className="card p-5 mb-5 border-l-4 border-cayor-blue">
+        <div className="flex items-center gap-2 mb-1.5">
+          <ShieldCheck size={17} className="text-cayor-blue dark:text-cayor-gold" />
+          <p className="font-semibold text-sm">Votre code de confirmation de livraison</p>
+        </div>
+        <p className="font-display font-bold text-2xl tracking-widest text-cayor-blue dark:text-cayor-gold mb-1.5">
+          {order.delivery_confirmation_code}
+        </p>
+        <p className="text-xs text-cayor-charcoal/60 dark:text-cayor-sand/60">
+          Communiquez ce code au livreur uniquement au moment de la remise de votre colis — cela nous permet de
+          garantir que votre commande vous a bien été livrée en main propre.
+        </p>
+      </div>
+
+      <div className="card p-5 mb-5 bg-cayor-goldSoft dark:bg-cayor-gold/10 border-none">
+        <p className="text-sm font-semibold mb-1">💳 Prochaine étape : paiement {PAYMENT_METHOD_LABELS[order.payment_method]}</p>
+        <p className="text-xs text-cayor-charcoal/70 dark:text-cayor-sand/70">
+          Envoyez le montant total ({formatPrice(order.total)}) via {PAYMENT_METHOD_LABELS[order.payment_method]} au
+          numéro communiqué par notre équipe, en indiquant votre numéro de commande <strong>{order.order_number}</strong> en référence.
+          Votre commande sera confirmée dès réception du paiement.
         </p>
       </div>
 

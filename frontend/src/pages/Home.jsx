@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { Truck, ShieldCheck, Wallet, Headphones, ArrowRight } from "lucide-react";
 import api from "../api/axios";
 import ProductCard from "../components/ProductCard";
@@ -40,6 +41,11 @@ export default function Home() {
 
   return (
     <div>
+      <Helmet>
+        <title>CayorShop — Produits importés livrés à Thiès, Sénégal</title>
+        <meta name="description" content="Téléphonie, mode, beauté, maison : découvrez des produits importés sélectionnés avec soin, livrés rapidement à Thiès. Paiement Wave et Orange Money." />
+        <link rel="canonical" href="https://cayorshop.sn/" />
+      </Helmet>
       {/* Hero */}
       <section className="relative overflow-hidden bg-cayor-night text-cayor-sand">
         <div className="absolute inset-0 wax-pattern-bg" />

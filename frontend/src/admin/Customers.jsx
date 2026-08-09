@@ -39,6 +39,7 @@ export default function Customers() {
                 <th className="px-4 py-3 font-medium">Client</th>
                 <th className="px-4 py-3 font-medium">Téléphone</th>
                 <th className="px-4 py-3 font-medium">Commune</th>
+                <th className="px-4 py-3 font-medium">Palier</th>
                 <th className="px-4 py-3 font-medium">Inscrit le</th>
                 <th className="px-4 py-3 font-medium text-center">Commandes</th>
                 <th className="px-4 py-3 font-medium text-right">Total dépensé</th>
@@ -53,6 +54,9 @@ export default function Customers() {
                   </td>
                   <td className="px-4 py-3 text-cayor-charcoal/70 dark:text-cayor-sand/70">{c.phone || "—"}</td>
                   <td className="px-4 py-3 text-cayor-charcoal/70 dark:text-cayor-sand/70">{c.commune || "—"}</td>
+                  <td className="px-4 py-3">
+                    <span className="badge bg-cayor-goldSoft dark:bg-cayor-gold/15 text-cayor-goldDark dark:text-cayor-gold text-xs">{c.tier}</span>
+                  </td>
                   <td className="px-4 py-3 text-cayor-charcoal/70 dark:text-cayor-sand/70">{formatDate(c.created_at)}</td>
                   <td className="px-4 py-3 text-center">
                     <span className="badge bg-cayor-blueSoft dark:bg-cayor-blue/15 text-cayor-blue dark:text-cayor-blueLight">{c.orders_count}</span>

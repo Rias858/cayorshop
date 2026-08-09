@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { DollarSign, ShoppingBag, Clock, Package, Users, AlertTriangle } from "lucide-react";
+import { DollarSign, ShoppingBag, Clock, Package, Users, AlertTriangle, MessageSquareText, Inbox, Bike } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell } from "recharts";
 import { adminApi } from "../api/axios";
 import StatCard from "../components/admin/StatCard";
@@ -36,6 +36,29 @@ export default function Dashboard() {
         <StatCard icon={Package} label="Produits actifs" value={stats.totalProducts} tone="emerald" />
         <StatCard icon={Users} label="Clients" value={stats.totalCustomers} tone="blue" />
       </div>
+
+      {(stats.pendingReviews > 0 || stats.newMessages > 0 || stats.unassignedShipped > 0) && (
+        <div className="grid sm:grid-cols-3 gap-4">
+          {stats.pendingReviews > 0 && (
+            <Link to="/admin/avis" className="card p-4 flex items-center gap-3 hover:shadow-cardHover transition-shadow border-l-4 border-cayor-gold">
+              <MessageSquareText size={18} className="text-cayor-gold shrink-0" />
+              <p className="text-sm"><strong>{stats.pendingReviews}</strong> avis en attente de modération</p>
+            </Link>
+          )}
+          {stats.newMessages > 0 && (
+            <Link to="/admin/messages" className="card p-4 flex items-center gap-3 hover:shadow-cardHover transition-shadow border-l-4 border-cayor-blue">
+              <Inbox size={18} className="text-cayor-blue dark:text-cayor-blueLight shrink-0" />
+              <p className="text-sm"><strong>{stats.newMessages}</strong> nouveau(x) message(s) de contact</p>
+            </Link>
+          )}
+          {stats.unassignedShipped > 0 && (
+            <Link to="/admin/commandes" className="card p-4 flex items-center gap-3 hover:shadow-cardHover transition-shadow border-l-4 border-cayor-coral">
+              <Bike size={18} className="text-cayor-coral shrink-0" />
+              <p className="text-sm"><strong>{stats.unassignedShipped}</strong> commande(s) confirmée(s) sans livreur</p>
+            </Link>
+          )}
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 card p-5">

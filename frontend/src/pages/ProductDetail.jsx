@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Minus, Plus, ShoppingCart, Truck, ShieldCheck, ChevronRight, Zap } from "lucide-react";
+import { Helmet } from "react-helmet-async";
 import api from "../api/axios";
 import Loader from "../components/Loader";
 import ProductCard from "../components/ProductCard";
+import ProductReviews from "../components/ProductReviews";
+import RatingBadge from "../components/RatingBadge";
 import { formatPrice } from "../utils/format";
 import { useCart } from "../context/CartContext";
 
@@ -44,6 +47,7 @@ export default function ProductDetail() {
     ? Math.round(((product.compare_price - product.price) / product.compare_price) * 100)
     : 0;
   const outOfStock = product.stock <= 0;
+  const totalForQuantity = product.price * quantity;
 
   function handleAddToCart() {
     addToCart(product, quantity);
@@ -58,6 +62,37 @@ export default function ProductDetail() {
 
   return (
     <div className="container-shop py-8">
+      <Helmet>
+        <title>{product.name} — CayorShop</title>
+        <meta name="description" content={(product.description || "").slice(0, 155)} />
+        <link rel="canonical" href={`https://cayorshop.sn/produit/${product.slug}`} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org/",
+            "@type": "Product",
+            name: product.name,
+            image: product.image ? [product.image] : undefined,
+            description: product.description,
+            sku: product.sku,
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "XOF",
+              price: product.price,
+              availability: outOfStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            },
+            ...(product.avg_rating
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: product.avg_rating,
+                    reviewCount: product.reviews_count,
+                  },
+                }
+              : {}),
+          })}
+        </script>
+      </Helmet>
+
       {/* Fil d'Ariane */}
       <nav className="flex items-center gap-1.5 text-xs text-cayor-charcoal/60 dark:text-cayor-sand/60 mb-6 flex-wrap">
         <Link to="/" className="hover:text-cayor-blue dark:hover:text-cayor-gold">Accueil</Link>
@@ -94,7 +129,9 @@ export default function ProductDetail() {
               {product.category_name}
             </Link>
           )}
-          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-2 mb-3">{product.name}</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-2 mb-2">{product.name}</h1>
+
+          {product.avg_rating > 0 && <RatingBadge average={product.avg_rating} count={product.reviews_count} size={14} className="mb-3 text-sm" />}
 
           <div className="flex items-baseline gap-3 mb-4">
             <span className="text-2xl font-display font-bold text-cayor-night dark:text-cayor-sand">
@@ -105,6 +142,7 @@ export default function ProductDetail() {
                 {formatPrice(product.compare_price)}
               </span>
             )}
+            <span className="text-xs text-cayor-charcoal/50 dark:text-cayor-sand/50">/ unité</span>
           </div>
 
           <p className="text-sm leading-relaxed text-cayor-charcoal/75 dark:text-cayor-sand/75 mb-5">
@@ -133,8 +171,8 @@ export default function ProductDetail() {
           </dl>
 
           {!outOfStock && (
-            <div className="flex items-center gap-3 mb-5">
-              <div className="flex items-center border border-black/10 dark:border-cayor-borderDark rounded-md">
+            <div className="flex flex-wrap items-center gap-4 mb-5 bg-cayor-blueSoft dark:bg-cayor-surfaceDark rounded-lg p-3.5">
+              <div className="flex items-center border border-black/10 dark:border-cayor-borderDark rounded-md bg-white dark:bg-cayor-ink">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="p-2.5 hover:bg-black/5 dark:hover:bg-white/10"
@@ -151,9 +189,10 @@ export default function ProductDetail() {
                   <Plus size={14} />
                 </button>
               </div>
-              <span className="text-xs text-cayor-charcoal/50 dark:text-cayor-sand/50">
-                {product.stock} unité{product.stock > 1 ? "s" : ""} disponible{product.stock > 1 ? "s" : ""}
-              </span>
+              <div>
+                <p className="text-[11px] text-cayor-charcoal/50 dark:text-cayor-sand/50 leading-none mb-1">Total pour {quantity} article{quantity > 1 ? "s" : ""}</p>
+                <p className="font-display font-bold text-lg text-cayor-night dark:text-cayor-sand leading-none">{formatPrice(totalForQuantity)}</p>
+              </div>
             </div>
           )}
 
@@ -176,6 +215,8 @@ export default function ProductDetail() {
           </div>
         </div>
       </div>
+
+      <ProductReviews productId={product.id} />
 
       {/* Produits similaires */}
       {product.related?.length > 0 && (

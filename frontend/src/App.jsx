@@ -1,8 +1,11 @@
+import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import DelivererProtectedRoute from "./components/DelivererProtectedRoute";
+import Loader from "./components/Loader";
 
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -15,20 +18,32 @@ import Register from "./pages/Register";
 import Account from "./pages/Account";
 import MyOrders from "./pages/MyOrders";
 import OrderTracking from "./pages/OrderTracking";
+import Loyalty from "./pages/Loyalty";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
-import AdminLogin from "./admin/AdminLogin";
-import AdminLayout from "./admin/AdminLayout";
-import Dashboard from "./admin/Dashboard";
-import Products from "./admin/Products";
-import ProductForm from "./admin/ProductForm";
-import Categories from "./admin/Categories";
-import Orders from "./admin/Orders";
-import OrderDetail from "./admin/OrderDetail";
-import Customers from "./admin/Customers";
-import Settings from "./admin/Settings";
+// Les espaces admin et livreur sont chargés à la demande (code-splitting) :
+// cela réduit le poids du bundle initial téléchargé par les clients de la boutique.
+const AdminLogin = lazy(() => import("./admin/AdminLogin"));
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
+const Dashboard = lazy(() => import("./admin/Dashboard"));
+const Products = lazy(() => import("./admin/Products"));
+const ProductForm = lazy(() => import("./admin/ProductForm"));
+const Categories = lazy(() => import("./admin/Categories"));
+const Orders = lazy(() => import("./admin/Orders"));
+const OrderDetail = lazy(() => import("./admin/OrderDetail"));
+const ThankYouCard = lazy(() => import("./admin/ThankYouCard"));
+const Deliverers = lazy(() => import("./admin/Deliverers"));
+const Reviews = lazy(() => import("./admin/Reviews"));
+const Messages = lazy(() => import("./admin/Messages"));
+const LoyaltyAdmin = lazy(() => import("./admin/Loyalty"));
+const Customers = lazy(() => import("./admin/Customers"));
+const Settings = lazy(() => import("./admin/Settings"));
+
+const DelivererLogin = lazy(() => import("./deliverer/DelivererLogin"));
+const DelivererLayout = lazy(() => import("./deliverer/DelivererLayout"));
+const DelivererDeliveries = lazy(() => import("./deliverer/DelivererDeliveries"));
 
 function ShopLayout({ children }) {
   return (
@@ -38,6 +53,10 @@ function ShopLayout({ children }) {
       <Footer />
     </div>
   );
+}
+
+function LazyPage({ children }) {
+  return <Suspense fallback={<Loader label="Chargement..." />}>{children}</Suspense>;
 }
 
 export default function App() {
@@ -51,6 +70,7 @@ export default function App() {
       <Route path="/commande" element={<ShopLayout><Checkout /></ShopLayout>} />
       <Route path="/confirmation/:orderNumber" element={<ShopLayout><OrderConfirmation /></ShopLayout>} />
       <Route path="/suivi-commande" element={<ShopLayout><OrderTracking /></ShopLayout>} />
+      <Route path="/fidelite" element={<ShopLayout><Loyalty /></ShopLayout>} />
       <Route path="/connexion" element={<ShopLayout><Login /></ShopLayout>} />
       <Route path="/inscription" element={<ShopLayout><Register /></ShopLayout>} />
       <Route path="/a-propos" element={<ShopLayout><About /></ShopLayout>} />
@@ -65,24 +85,49 @@ export default function App() {
       />
 
       {/* Espace administrateur */}
-      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/login" element={<LazyPage><AdminLogin /></LazyPage>} />
+      <Route
+        path="/admin/commandes/:id/carte"
+        element={
+          <LazyPage>
+            <AdminProtectedRoute><ThankYouCard /></AdminProtectedRoute>
+          </LazyPage>
+        }
+      />
       <Route
         path="/admin"
         element={
-          <AdminProtectedRoute>
-            <AdminLayout />
-          </AdminProtectedRoute>
+          <LazyPage>
+            <AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>
+          </LazyPage>
         }
       >
-        <Route index element={<Dashboard />} />
-        <Route path="produits" element={<Products />} />
-        <Route path="produits/nouveau" element={<ProductForm />} />
-        <Route path="produits/:id" element={<ProductForm />} />
-        <Route path="categories" element={<Categories />} />
-        <Route path="commandes" element={<Orders />} />
-        <Route path="commandes/:id" element={<OrderDetail />} />
-        <Route path="clients" element={<Customers />} />
-        <Route path="parametres" element={<Settings />} />
+        <Route index element={<LazyPage><Dashboard /></LazyPage>} />
+        <Route path="produits" element={<LazyPage><Products /></LazyPage>} />
+        <Route path="produits/nouveau" element={<LazyPage><ProductForm /></LazyPage>} />
+        <Route path="produits/:id" element={<LazyPage><ProductForm /></LazyPage>} />
+        <Route path="categories" element={<LazyPage><Categories /></LazyPage>} />
+        <Route path="commandes" element={<LazyPage><Orders /></LazyPage>} />
+        <Route path="commandes/:id" element={<LazyPage><OrderDetail /></LazyPage>} />
+        <Route path="livreurs" element={<LazyPage><Deliverers /></LazyPage>} />
+        <Route path="avis" element={<LazyPage><Reviews /></LazyPage>} />
+        <Route path="messages" element={<LazyPage><Messages /></LazyPage>} />
+        <Route path="fidelite" element={<LazyPage><LoyaltyAdmin /></LazyPage>} />
+        <Route path="clients" element={<LazyPage><Customers /></LazyPage>} />
+        <Route path="parametres" element={<LazyPage><Settings /></LazyPage>} />
+      </Route>
+
+      {/* Espace livreur */}
+      <Route path="/livreur/login" element={<LazyPage><DelivererLogin /></LazyPage>} />
+      <Route
+        path="/livreur"
+        element={
+          <LazyPage>
+            <DelivererProtectedRoute><DelivererLayout /></DelivererProtectedRoute>
+          </LazyPage>
+        }
+      >
+        <Route index element={<LazyPage><DelivererDeliveries /></LazyPage>} />
       </Route>
 
       <Route path="*" element={<ShopLayout><NotFound /></ShopLayout>} />

@@ -1,15 +1,26 @@
 import { useState } from "react";
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, Loader2 } from "lucide-react";
+import api from "../api/axios";
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    // Simulation d'envoi — à connecter à un service d'emailing en production
-    setSent(true);
-    setForm({ name: "", email: "", message: "" });
+    setError("");
+    setSubmitting(true);
+    try {
+      await api.post("/contact", form);
+      setSent(true);
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (err) {
+      setError(err.response?.data?.message || "Impossible d'envoyer votre message pour le moment.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -70,10 +81,17 @@ export default function Contact() {
                 <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input-field" />
               </div>
               <div>
+                <label className="label-field">Téléphone (optionnel)</label>
+                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="input-field" />
+              </div>
+              <div>
                 <label className="label-field">Message</label>
                 <textarea required rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="input-field resize-none" />
               </div>
-              <button type="submit" className="btn-primary w-full"><Send size={15} /> Envoyer le message</button>
+              {error && <p className="text-sm text-cayor-coral bg-cayor-coral/10 rounded-md p-2.5">{error}</p>}
+              <button type="submit" disabled={submitting} className="btn-primary w-full">
+                {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />} Envoyer le message
+              </button>
             </form>
           )}
         </div>

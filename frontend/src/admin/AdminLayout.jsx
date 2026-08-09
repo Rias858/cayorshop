@@ -8,6 +8,10 @@ const TITLES = {
   "/admin/produits": "Gestion des produits",
   "/admin/categories": "Gestion des catégories",
   "/admin/commandes": "Gestion des commandes",
+  "/admin/livreurs": "Équipe de livraison",
+  "/admin/avis": "Modération des avis",
+  "/admin/messages": "Messages de contact",
+  "/admin/fidelite": "Programme de fidélité",
   "/admin/clients": "Clients",
   "/admin/parametres": "Paramètres de la boutique",
 };

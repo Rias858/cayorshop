@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Truck, Smartphone, Banknote, Loader2 } from "lucide-react";
+import { Truck, Smartphone, Loader2, MapPin, Tag, CheckCircle2 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
-import { formatPrice } from "../utils/format";
+import { formatPrice, THIES_CENTER } from "../utils/format";
+import LocationPicker from "../components/LocationPicker";
 
 const COMMUNES = [
   "Thiès Nord", "Thiès Est", "Thiès Sud", "Mbour", "Tivaouane", "Khombole", "Pout", "Autre commune (région de Thiès)", "Hors région de Thiès",
@@ -21,28 +22,65 @@ export default function Checkout() {
     customer_email: customer?.email || "",
     delivery_address: customer?.address || "",
     commune: customer?.commune || "",
-    payment_method: "cod",
-    mobile_number: "",
+    payment_method: "wave",
     notes: "",
   });
+  const [location, setLocation] = useState(THIES_CENTER);
+  const [settings, setSettings] = useState({});
+  const [loyaltyCode, setLoyaltyCode] = useState("");
+  const [loyaltyCheck, setLoyaltyCheck] = useState(null); // { valid, message }
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    api.get("/settings").then((res) => setSettings(res.data));
+  }, []);
+
   const isThies = form.commune && !form.commune.toLowerCase().includes("hors");
-  const deliveryFee = subtotal >= 50000 ? 0 : isThies ? 1000 : 2500;
-  const total = subtotal + deliveryFee;
+  const baseDeliveryFee = subtotal >= Number(settings.free_delivery_threshold || 50000)
+    ? 0
+    : isThies
+    ? Number(settings.delivery_fee_thies || 1000)
+    : Number(settings.delivery_fee_other || 2500);
+
+  // Estimation locale (le calcul définitif et sécurisé est fait côté serveur)
+  const estimatedDiscount = loyaltyCheck?.valid && loyaltyCheck.type === "reduction" ? Number(loyaltyCheck.value) : 0;
+  const estimatedDeliveryFee = loyaltyCheck?.valid && loyaltyCheck.type === "livraison_gratuite" ? 0 : baseDeliveryFee;
+  const estimatedTotal = Math.max(0, subtotal + estimatedDeliveryFee - estimatedDiscount);
+  const pointsToEarn = Math.floor((subtotal - estimatedDiscount) / 100);
 
   const paymentOptions = useMemo(
     () => [
-      { value: "cod", label: "Paiement à la livraison", desc: "Réglez en espèces à la réception", icon: Banknote },
-      { value: "wave", label: "Wave", desc: "Paiement mobile via Wave", icon: Smartphone },
-      { value: "orange_money", label: "Orange Money", desc: "Paiement mobile Orange Money", icon: Smartphone },
+      { value: "wave", label: "Wave", desc: "Paiement mobile via Wave", icon: Smartphone, number: settings.wave_merchant_number },
+      { value: "orange_money", label: "Orange Money", desc: "Paiement mobile Orange Money", icon: Smartphone, number: settings.orange_money_merchant_number },
     ],
-    []
+    [settings]
   );
+  const selectedPayment = paymentOptions.find((p) => p.value === form.payment_method);
 
   function handleChange(e) {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  }
+
+  async function checkLoyaltyCode() {
+    if (!loyaltyCode.trim()) return setLoyaltyCheck(null);
+    if (!customer) {
+      setLoyaltyCheck({ valid: false, message: "Connectez-vous pour utiliser un code de fidélité." });
+      return;
+    }
+    try {
+      const { data } = await api.get("/loyalty/me");
+      const match = data.redemptions.find(
+        (r) => r.code.toUpperCase() === loyaltyCode.trim().toUpperCase() && r.status === "active"
+      );
+      if (!match) {
+        setLoyaltyCheck({ valid: false, message: "Code introuvable ou déjà utilisé." });
+      } else {
+        setLoyaltyCheck({ valid: true, type: match.type, value: match.value, message: `Récompense appliquée : ${match.reward_name}` });
+      }
+    } catch {
+      setLoyaltyCheck({ valid: false, message: "Impossible de vérifier ce code pour le moment." });
+    }
   }
 
   async function handleSubmit(e) {
@@ -60,6 +98,9 @@ export default function Checkout() {
         commune: form.commune,
         payment_method: form.payment_method,
         notes: form.notes || undefined,
+        delivery_lat: location.lat,
+        delivery_lng: location.lng,
+        loyalty_code: loyaltyCheck?.valid ? loyaltyCode.trim() : undefined,
       });
       clearCart();
       navigate(`/confirmation/${data.order_number}`);
@@ -113,15 +154,22 @@ export default function Checkout() {
                 </select>
               </div>
               <div className="sm:col-span-2">
+                <label className="label-field flex items-center gap-1.5"><MapPin size={12} /> Position exacte de livraison (recommandé)</label>
+                <LocationPicker value={location} onChange={(lat, lng) => setLocation({ lat, lng })} />
+              </div>
+              <div className="sm:col-span-2">
                 <label className="label-field">Note pour le livreur (optionnel)</label>
-                <textarea name="notes" value={form.notes} onChange={handleChange} rows={2} className="input-field resize-none" placeholder="Ex : appeler en arrivant" />
+                <textarea name="notes" value={form.notes} onChange={handleChange} rows={2} className="input-field resize-none" placeholder="Ex : bâtiment bleu, 2ème étage" />
               </div>
             </div>
           </div>
 
           {/* Paiement */}
           <div className="card p-5">
-            <h2 className="font-semibold mb-4">Mode de paiement</h2>
+            <h2 className="font-semibold mb-1">Mode de paiement</h2>
+            <p className="text-xs text-cayor-charcoal/55 dark:text-cayor-sand/55 mb-4">
+              CayorShop est une boutique 100% en ligne : le paiement se fait exclusivement par mobile money, avant expédition.
+            </p>
             <div className="space-y-2.5">
               {paymentOptions.map((opt) => (
                 <label
@@ -148,10 +196,37 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
-            {form.payment_method !== "cod" && (
-              <p className="text-xs text-cayor-charcoal/60 dark:text-cayor-sand/60 mt-3 bg-cayor-goldSoft dark:bg-cayor-gold/10 rounded-md p-3">
-                Après validation, notre équipe vous contactera au {form.customer_phone || "numéro renseigné"} pour
-                confirmer le paiement {opt_label(form.payment_method)}.
+            {selectedPayment && (
+              <div className="text-xs text-cayor-charcoal/70 dark:text-cayor-sand/70 mt-3 bg-cayor-goldSoft dark:bg-cayor-gold/10 rounded-md p-3 space-y-1">
+                <p>
+                  Après validation, envoyez le montant total au <strong>{selectedPayment.number || "numéro communiqué par notre équipe"}</strong> ({selectedPayment.label}),
+                  puis notre équipe confirmera votre commande.
+                </p>
+                <p>Votre numéro de commande servira de référence pour le paiement.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Code fidélité */}
+          <div className="card p-5">
+            <h2 className="font-semibold mb-3 flex items-center gap-2"><Tag size={17} /> Code de fidélité Teranga Rewards</h2>
+            <div className="flex gap-2">
+              <input
+                value={loyaltyCode}
+                onChange={(e) => { setLoyaltyCode(e.target.value); setLoyaltyCheck(null); }}
+                placeholder="Ex : TRG-A1B2C3D4"
+                className="input-field text-sm"
+              />
+              <button type="button" onClick={checkLoyaltyCode} className="btn-outline text-sm shrink-0">Appliquer</button>
+            </div>
+            {loyaltyCheck && (
+              <p className={`text-xs mt-2 flex items-center gap-1.5 ${loyaltyCheck.valid ? "text-emerald-600 dark:text-emerald-400" : "text-cayor-coral"}`}>
+                {loyaltyCheck.valid && <CheckCircle2 size={13} />} {loyaltyCheck.message}
+              </p>
+            )}
+            {!customer && (
+              <p className="text-xs text-cayor-charcoal/50 dark:text-cayor-sand/50 mt-2">
+                <Link to="/connexion" className="underline">Connectez-vous</Link> pour gagner et utiliser des points de fidélité.
               </p>
             )}
           </div>
@@ -180,14 +255,25 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between">
                 <span className="text-cayor-charcoal/70 dark:text-cayor-sand/70">Livraison</span>
-                <span>{deliveryFee === 0 ? "Gratuite" : formatPrice(deliveryFee)}</span>
+                <span>{estimatedDeliveryFee === 0 ? "Gratuite" : formatPrice(estimatedDeliveryFee)}</span>
               </div>
+              {estimatedDiscount > 0 && (
+                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                  <span>Réduction fidélité</span>
+                  <span>-{formatPrice(estimatedDiscount)}</span>
+                </div>
+              )}
               <div className="flex justify-between font-semibold text-base pt-2 border-t border-black/10 dark:border-cayor-borderDark">
                 <span>Total</span>
-                <span className="font-display">{formatPrice(total)}</span>
+                <span className="font-display">{formatPrice(estimatedTotal)}</span>
               </div>
             </div>
-            <button type="submit" disabled={submitting} className="btn-accent w-full mt-5">
+            {pointsToEarn > 0 && (
+              <p className="text-xs text-cayor-gold bg-cayor-goldSoft dark:bg-cayor-gold/10 rounded-md p-2.5 mt-3 text-center">
+                🎁 Vous gagnerez <strong>{pointsToEarn} points Teranga</strong> à la livraison confirmée
+              </p>
+            )}
+            <button type="submit" disabled={submitting} className="btn-accent w-full mt-4">
               {submitting ? <><Loader2 size={16} className="animate-spin" /> Traitement...</> : "Confirmer ma commande"}
             </button>
           </div>
@@ -195,10 +281,4 @@ export default function Checkout() {
       </form>
     </div>
   );
-}
-
-function opt_label(method) {
-  if (method === "wave") return "Wave";
-  if (method === "orange_money") return "Orange Money";
-  return "";
 }

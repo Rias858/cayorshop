@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Package, MapPin, CreditCard, Loader2 } from "lucide-react";
+import { Search, Package, MapPin, CreditCard, Loader2, ShieldCheck, Truck } from "lucide-react";
 import api from "../api/axios";
 import { formatPrice, formatDateTime, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, PAYMENT_METHOD_LABELS } from "../utils/format";
 
@@ -99,6 +99,34 @@ export default function OrderTracking() {
               <span>Total</span><span className="font-display">{formatPrice(order.total)}</span>
             </div>
           </div>
+
+          {order.status !== "livree" && order.status !== "annulee" && (
+            <div className="card p-5 border-l-4 border-cayor-blue">
+              <div className="flex items-center gap-2 mb-1.5">
+                <ShieldCheck size={16} className="text-cayor-blue dark:text-cayor-gold" />
+                <p className="font-semibold text-sm">Code de confirmation de livraison</p>
+              </div>
+              <p className="font-display font-bold text-xl tracking-widest text-cayor-blue dark:text-cayor-gold">
+                {order.delivery_confirmation_code}
+              </p>
+              <p className="text-xs text-cayor-charcoal/60 dark:text-cayor-sand/60 mt-1">
+                À communiquer uniquement au livreur, à la remise du colis.
+              </p>
+            </div>
+          )}
+
+          {order.deliverer_name && (
+            <div className="card p-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cayor-blueSoft dark:bg-cayor-blue/15 text-cayor-blue dark:text-cayor-gold shrink-0">
+                <Truck size={18} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-cayor-charcoal/50 dark:text-cayor-sand/50">Votre livreur</p>
+                <p className="text-sm font-semibold">{order.deliverer_name} · {order.deliverer_vehicle}</p>
+              </div>
+              <a href={`tel:${order.deliverer_phone}`} className="btn-outline !py-1.5 !px-3 text-xs shrink-0">Appeler</a>
+            </div>
+          )}
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="card p-4 flex items-start gap-2.5">

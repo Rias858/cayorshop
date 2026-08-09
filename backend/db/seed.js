@@ -62,13 +62,20 @@ const palette = [
 
 console.log("→ Nettoyage des tables...");
 db.exec(`
+  DELETE FROM loyalty_ledger;
+  DELETE FROM loyalty_redemptions;
+  DELETE FROM loyalty_rewards;
+  DELETE FROM reviews;
+  DELETE FROM contact_messages;
   DELETE FROM order_items;
   DELETE FROM orders;
+  DELETE FROM deliverers;
   DELETE FROM products;
   DELETE FROM categories;
   DELETE FROM admins;
   DELETE FROM customers;
   DELETE FROM settings;
+  DELETE FROM auth_audit_log;
 `);
 
 console.log("→ Création des catégories...");
@@ -173,16 +180,88 @@ db.prepare("INSERT INTO admins (name, email, password, role) VALUES (?, ?, ?, ?)
 );
 
 console.log("→ Création d'un client de démonstration...");
-db.prepare(
-  "INSERT INTO customers (name, email, phone, password, address, commune) VALUES (?, ?, ?, ?, ?, ?)"
-).run(
-  "Fatou Diop",
-  "client@cayorshop.sn",
-  "771234567",
-  bcrypt.hashSync("Client@2026", 10),
-  "Cité Lamy, Rue 12",
-  "Thiès Nord"
+const demoCustomerInfo = db
+  .prepare(
+    "INSERT INTO customers (name, email, phone, password, address, commune, loyalty_points, loyalty_lifetime_points) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  )
+  .run(
+    "Fatou Diop",
+    "client@cayorshop.sn",
+    "771234567",
+    bcrypt.hashSync("Client@2026", 10),
+    "Cité Lamy, Rue 12",
+    "Thiès Nord",
+    1450,
+    3450
+  );
+const demoCustomerId = demoCustomerInfo.lastInsertRowid;
+db.prepare("INSERT INTO loyalty_ledger (customer_id, points, reason) VALUES (?, ?, ?)").run(
+  demoCustomerId,
+  3450,
+  "Points cumulés — historique de démonstration"
 );
+db.prepare("INSERT INTO loyalty_ledger (customer_id, points, reason) VALUES (?, ?, ?)").run(
+  demoCustomerId,
+  -2000,
+  "Échange contre : Livraison gratuite pendant 1 mois"
+);
+
+console.log("→ Création de l'équipe de livraison...");
+const deliverers = [
+  { name: "Ibrahima Sarr", phone: "770001122", whatsapp: "221770001122", vehicle: "moto" },
+  { name: "Modou Gueye", phone: "770003344", whatsapp: "221770003344", vehicle: "moto" },
+];
+const insertDeliverer = db.prepare(
+  "INSERT INTO deliverers (name, phone, whatsapp, password, vehicle, status) VALUES (?, ?, ?, ?, ?, 'actif')"
+);
+const delivererIds = deliverers.map(
+  (d) => insertDeliverer.run(d.name, d.phone, d.whatsapp, bcrypt.hashSync("Livreur@2026", 10), d.vehicle).lastInsertRowid
+);
+
+console.log("→ Catalogue du programme de fidélité Teranga Rewards...");
+const rewards = [
+  { name: "Réduction de 1 000 FCFA", description: "Une réduction immédiate sur votre prochaine commande.", points_cost: 500, type: "reduction", value: "1000" },
+  { name: "Réduction de 2 500 FCFA", description: "Pour les membres qui font le plein de points !", points_cost: 1200, type: "reduction", value: "2500" },
+  { name: "Livraison gratuite pendant 1 mois", description: "Toutes vos commandes livrées gratuitement pendant 30 jours.", points_cost: 2000, type: "livraison_gratuite", value: null },
+  { name: "Cadeau surprise CayorShop", description: "Un article surprise soigneusement choisi, glissé dans votre prochain colis.", points_cost: 3000, type: "cadeau", value: null },
+];
+const insertReward = db.prepare(
+  "INSERT INTO loyalty_rewards (name, description, points_cost, type, value) VALUES (?, ?, ?, ?, ?)"
+);
+const rewardIds = rewards.map((r) => insertReward.run(r.name, r.description, r.points_cost, r.type, r.value).lastInsertRowid);
+
+// Historique d'échange de démonstration (déjà comptabilisé ci-dessus dans le solde)
+db.prepare(
+  "INSERT INTO loyalty_redemptions (customer_id, reward_id, points_spent, code, status, used_at) VALUES (?, ?, ?, ?, 'utilise', datetime('now', '-3 days'))"
+).run(demoCustomerId, rewardIds[2], 2000, "TRG-DEMO0001");
+
+console.log("→ Avis produits de démonstration...");
+const allProducts = db.prepare("SELECT id FROM products").all();
+const sampleReviews = [
+  { name: "Aïssatou Ndiaye", rating: 5, comment: "Excellent produit, conforme à la description et livré rapidement à Thiès Nord. Je recommande !" },
+  { name: "Moussa Fall", rating: 4, comment: "Très bon rapport qualité-prix. Le livreur a été ponctuel et courtois." },
+  { name: "Astou Mbaye", rating: 5, comment: "J'ai adoré le petit mot de remerciement dans le colis, ça change des grandes plateformes." },
+  { name: "Cheikh Diouf", rating: 3, comment: "Bon produit mais le délai de livraison a été un peu plus long que prévu." },
+  { name: "Ndeye Fatou Sy", rating: 5, comment: "Deuxième commande chez CayorShop, toujours aussi satisfaite. Le programme de fidélité est top." },
+  { name: "Ousmane Ba", rating: 4, comment: "Qualité au rendez-vous, je repasserai commande bientôt." },
+];
+const insertReview = db.prepare(
+  "INSERT INTO reviews (product_id, customer_name, rating, comment, status, created_at) VALUES (?, ?, ?, ?, 'approuve', datetime('now', ?))"
+);
+sampleReviews.forEach((r, i) => {
+  const product = allProducts[(i * 4) % allProducts.length];
+  insertReview.run(product.id, r.name, r.rating, r.comment, `-${(i + 1) * 3} days`);
+});
+// Un avis en attente de modération pour illustrer le workflow admin
+insertReview.run(allProducts[5].id, "Client anonyme", 2, "Produit correct mais je m'attendais à mieux pour le prix.", "-1 days");
+db.prepare("UPDATE reviews SET status = 'en_attente' WHERE customer_name = 'Client anonyme'").run();
+
+console.log("→ Messages de contact de démonstration...");
+const insertMessage = db.prepare(
+  "INSERT INTO contact_messages (name, email, phone, message, status, created_at) VALUES (?, ?, ?, ?, ?, datetime('now', ?))"
+);
+insertMessage.run("Khady Diallo", "khady.diallo@example.com", "776543210", "Bonjour, avez-vous ce modèle de montre en plusieurs coloris ? Merci.", "nouveau", "-2 hours");
+insertMessage.run("Pape Amadou Sow", "pape.sow@example.com", "775551234", "Bonjour, est-il possible de livrer à Mbour également ?", "lu", "-1 days");
 
 console.log("→ Paramètres de la boutique...");
 const settings = {
@@ -195,6 +274,8 @@ const settings = {
   delivery_fee_other: "2500",
   free_delivery_threshold: "50000",
   currency: "FCFA",
+  wave_merchant_number: "+221 77 123 45 67",
+  orange_money_merchant_number: "+221 78 123 45 67",
 };
 const setSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
 Object.entries(settings).forEach(([k, v]) => setSetting.run(k, v));
@@ -202,5 +283,8 @@ Object.entries(settings).forEach(([k, v]) => setSetting.run(k, v));
 console.log("\n✅ Base de données amorcée avec succès !");
 console.log(`   Catégories : ${categories.length}`);
 console.log(`   Produits   : ${products.length}`);
+console.log(`   Livreurs   : ${deliverers.length}`);
+console.log(`   Récompenses fidélité : ${rewards.length}`);
 console.log(`\n🔑 Connexion admin : ${adminEmail} / ${adminPassword}`);
-console.log(`🔑 Connexion client démo : client@cayorshop.sn / Client@2026\n`);
+console.log(`🔑 Connexion client démo : client@cayorshop.sn / Client@2026`);
+console.log(`🔑 Connexion livreur démo : 770001122 / Livreur@2026\n`);

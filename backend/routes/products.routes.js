@@ -76,7 +76,9 @@ router.get("/", (req, res) => {
 
   const items = db
     .prepare(
-      `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug,
+              (SELECT ROUND(AVG(rating), 1) FROM reviews WHERE product_id = p.id AND status = 'approuve') AS avg_rating,
+              (SELECT COUNT(*) FROM reviews WHERE product_id = p.id AND status = 'approuve') AS reviews_count
        FROM products p
        LEFT JOIN categories c ON c.id = p.category_id
        ${whereClause}
@@ -100,7 +102,9 @@ router.get("/", (req, res) => {
 router.get("/:slug", (req, res) => {
   const product = db
     .prepare(
-      `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug,
+              (SELECT ROUND(AVG(rating), 1) FROM reviews WHERE product_id = p.id AND status = 'approuve') AS avg_rating,
+              (SELECT COUNT(*) FROM reviews WHERE product_id = p.id AND status = 'approuve') AS reviews_count
        FROM products p LEFT JOIN categories c ON c.id = p.category_id
        WHERE p.slug = ?`
     )

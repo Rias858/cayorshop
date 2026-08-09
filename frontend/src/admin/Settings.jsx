@@ -9,6 +9,8 @@ const FIELDS = [
   { key: "store_phone", label: "Téléphone de contact" },
   { key: "store_email", label: "Email de contact" },
   { key: "store_address", label: "Adresse" },
+  { key: "wave_merchant_number", label: "Numéro marchand Wave" },
+  { key: "orange_money_merchant_number", label: "Numéro marchand Orange Money" },
   { key: "delivery_fee_thies", label: "Frais de livraison — Thiès (FCFA)", type: "number" },
   { key: "delivery_fee_other", label: "Frais de livraison — Hors Thiès (FCFA)", type: "number" },
   { key: "free_delivery_threshold", label: "Seuil de livraison gratuite (FCFA)", type: "number" },

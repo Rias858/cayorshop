@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import api, { adminApi } from "../api/axios";
+import api, { adminApi, delivererApi } from "../api/axios";
 
 const AuthContext = createContext(null);
 
@@ -10,6 +10,10 @@ export function AuthProvider({ children }) {
   });
   const [admin, setAdmin] = useState(() => {
     const raw = localStorage.getItem("cayorshop_admin");
+    return raw ? JSON.parse(raw) : null;
+  });
+  const [deliverer, setDeliverer] = useState(() => {
+    const raw = localStorage.getItem("cayorshop_deliverer");
     return raw ? JSON.parse(raw) : null;
   });
 
@@ -60,17 +64,37 @@ export function AuthProvider({ children }) {
     setAdmin(null);
   }
 
+  // ---------------------------------------------------------------------
+  // Livreur
+  // ---------------------------------------------------------------------
+  async function loginDeliverer(phone, password) {
+    const { data } = await delivererApi.post("/auth/deliverer/login", { phone, password });
+    localStorage.setItem("cayorshop_deliverer_token", data.token);
+    localStorage.setItem("cayorshop_deliverer", JSON.stringify(data.deliverer));
+    setDeliverer(data.deliverer);
+    return data.deliverer;
+  }
+
+  function logoutDeliverer() {
+    localStorage.removeItem("cayorshop_deliverer_token");
+    localStorage.removeItem("cayorshop_deliverer");
+    setDeliverer(null);
+  }
+
   return (
     <AuthContext.Provider
       value={{
         customer,
         admin,
+        deliverer,
         loginCustomer,
         registerCustomer,
         logoutCustomer,
         updateCustomerLocal,
         loginAdmin,
         logoutAdmin,
+        loginDeliverer,
+        logoutDeliverer,
       }}
     >
       {children}

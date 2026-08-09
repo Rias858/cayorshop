@@ -44,6 +44,13 @@ router.get("/stats", requireAdmin, (req, res) => {
 
   const recentOrders = db.prepare("SELECT * FROM orders ORDER BY created_at DESC LIMIT 5").all();
 
+  const pendingReviews = db.prepare("SELECT COUNT(*) AS v FROM reviews WHERE status = 'en_attente'").get().v;
+  const newMessages = db.prepare("SELECT COUNT(*) AS v FROM contact_messages WHERE status = 'nouveau'").get().v;
+  const activeDeliverers = db.prepare("SELECT COUNT(*) AS v FROM deliverers WHERE status = 'actif'").get().v;
+  const unassignedShipped = db
+    .prepare("SELECT COUNT(*) AS v FROM orders WHERE status = 'confirmee' AND deliverer_id IS NULL")
+    .get().v;
+
   res.json({
     totalRevenue,
     totalOrders,
@@ -55,6 +62,10 @@ router.get("/stats", requireAdmin, (req, res) => {
     ordersByStatus,
     topProducts,
     recentOrders,
+    pendingReviews,
+    newMessages,
+    activeDeliverers,
+    unassignedShipped,
   });
 });
 

@@ -1,11 +1,15 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Package, FolderTree, ShoppingBag, Users, Settings, X } from "lucide-react";
+import { LayoutDashboard, Package, FolderTree, ShoppingBag, Users, Settings, X, MessageSquareText, Inbox, Bike, Sparkles } from "lucide-react";
 
 const links = [
   { to: "/admin", label: "Tableau de bord", icon: LayoutDashboard, end: true },
   { to: "/admin/produits", label: "Produits", icon: Package },
   { to: "/admin/categories", label: "Catégories", icon: FolderTree },
   { to: "/admin/commandes", label: "Commandes", icon: ShoppingBag },
+  { to: "/admin/livreurs", label: "Livreurs", icon: Bike },
+  { to: "/admin/avis", label: "Avis", icon: MessageSquareText },
+  { to: "/admin/messages", label: "Messages", icon: Inbox },
+  { to: "/admin/fidelite", label: "Fidélité", icon: Sparkles },
   { to: "/admin/clients", label: "Clients", icon: Users },
   { to: "/admin/parametres", label: "Paramètres", icon: Settings },
 ];

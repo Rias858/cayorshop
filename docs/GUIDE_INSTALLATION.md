@@ -87,6 +87,7 @@ L'application est accessible sur **http://localhost:5173**.
 | Boutique | http://localhost:5173 | — |
 | Espace client | http://localhost:5173/connexion | `client@cayorshop.sn` / `Client@2026` |
 | Administration | http://localhost:5173/admin/login | `admin@cayorshop.sn` / `CayorAdmin@2026` |
+| Espace livreur | http://localhost:5173/livreur/login | `770001122` / `Livreur@2026` |
 
 ---
 

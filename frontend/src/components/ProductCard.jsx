@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ShoppingCart, Star } from "lucide-react";
 import { formatPrice } from "../utils/format";
 import { useCart } from "../context/CartContext";
+import RatingBadge from "./RatingBadge";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -53,6 +54,9 @@ export default function ProductCard({ product }) {
         <h3 className="text-sm font-semibold leading-snug line-clamp-2 mb-1.5 min-h-[2.5rem]">{product.name}</h3>
         {product.origin_country && (
           <p className="text-xs text-cayor-charcoal/50 dark:text-cayor-sand/50 mb-2">Origine : {product.origin_country}</p>
+        )}
+        {product.avg_rating > 0 && (
+          <RatingBadge average={product.avg_rating} count={product.reviews_count} className="mb-2" />
         )}
 
         <div className="mt-auto flex items-end justify-between pt-2">

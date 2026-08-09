@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { SlidersHorizontal, X, ChevronLeft, ChevronRight, PackageSearch } from "lucide-react";
 import api from "../api/axios";
 import ProductCard from "../components/ProductCard";
@@ -68,6 +69,10 @@ export default function Shop() {
 
   return (
     <div className="container-shop py-8">
+      <Helmet>
+        <title>{search ? `Résultats pour "${search}"` : "Boutique"} — CayorShop</title>
+        <meta name="description" content="Parcourez le catalogue CayorShop : téléphonie, mode, beauté, maison et plus, livrés à Thiès." />
+      </Helmet>
       <div className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold font-display">
           {search ? `Résultats pour « ${search} »` : "Notre boutique"}

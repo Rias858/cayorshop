@@ -27,6 +27,7 @@ export default function Navbar() {
   const navLinks = [
     { to: "/", label: "Accueil" },
     { to: "/boutique", label: "Boutique" },
+    { to: "/fidelite", label: "Fidélité" },
     { to: "/a-propos", label: "À propos" },
     { to: "/contact", label: "Contact" },
     { to: "/suivi-commande", label: "Suivre ma commande" },

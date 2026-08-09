@@ -26,6 +26,7 @@ export default function Footer() {
           <ul className="space-y-2 text-sm text-cayor-sand/75">
             <li><Link to="/boutique" className="hover:text-white">Tous les produits</Link></li>
             <li><Link to="/boutique?featured=1" className="hover:text-white">Nos sélections</Link></li>
+            <li><Link to="/fidelite" className="hover:text-white">Programme de fidélité</Link></li>
             <li><Link to="/suivi-commande" className="hover:text-white">Suivre ma commande</Link></li>
             <li><Link to="/mes-commandes" className="hover:text-white">Historique commandes</Link></li>
           </ul>
@@ -37,6 +38,7 @@ export default function Footer() {
             <li><Link to="/a-propos" className="hover:text-white">À propos de CayorShop</Link></li>
             <li><Link to="/contact" className="hover:text-white">Nous contacter</Link></li>
             <li><Link to="/admin/login" className="hover:text-white">Espace administrateur</Link></li>
+            <li><Link to="/livreur/login" className="hover:text-white">Espace livreur</Link></li>
           </ul>
         </div>
 
