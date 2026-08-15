@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { CheckCircle2, Copy, Check, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Copy, Check, ShieldCheck, Clock } from "lucide-react";
 import api from "../api/axios";
 import Loader from "../components/Loader";
 import { formatPrice, formatDateTime, PAYMENT_METHOD_LABELS } from "../utils/format";
@@ -84,6 +84,16 @@ export default function OrderConfirmation() {
           Votre commande sera confirmée dès réception du paiement.
         </p>
       </div>
+
+      {order.placed_after_hours === 1 && (
+        <div className="card p-5 mb-5 flex items-start gap-2.5 border-l-4 border-cayor-blue">
+          <Clock size={17} className="text-cayor-blue dark:text-cayor-gold mt-0.5 shrink-0" />
+          <p className="text-xs text-cayor-charcoal/70 dark:text-cayor-sand/70">
+            Votre commande a été passée en dehors de nos horaires d'ouverture. Elle sera examinée et validée par
+            notre équipe dès la prochaine ouverture de la boutique{order.expected_processing_at ? `, le ${formatDateTime(order.expected_processing_at)}` : ""}.
+          </p>
+        </div>
+      )}
 
       <div className="card p-5 mb-5">
         <h2 className="font-semibold mb-3">Articles commandés</h2>

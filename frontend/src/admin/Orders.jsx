@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Eye, ShoppingBag } from "lucide-react";
+import { Search, Eye, ShoppingBag, Clock } from "lucide-react";
 import { adminApi } from "../api/axios";
 import Loader from "../components/Loader";
 import { formatPrice, formatDateTime, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "../utils/format";
@@ -70,7 +70,14 @@ export default function Orders() {
             <tbody>
               {orders.map((o) => (
                 <tr key={o.id} className="border-b border-black/5 dark:border-white/5 last:border-0 hover:bg-black/[0.02] dark:hover:bg-white/[0.03]">
-                  <td className="px-4 py-3 font-medium">{o.order_number}</td>
+                  <td className="px-4 py-3 font-medium">
+                    {o.order_number}
+                    {o.placed_after_hours === 1 && (
+                      <span className="ml-1.5 inline-flex" title="Commande passée hors horaires d'ouverture">
+                        <Clock size={12} className="inline text-cayor-coral" />
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <p className="truncate max-w-[140px]">{o.customer_name}</p>
                     <p className="text-xs text-cayor-charcoal/50 dark:text-cayor-sand/50">{o.customer_phone}</p>

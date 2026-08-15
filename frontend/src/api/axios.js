@@ -10,6 +10,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Si la session client n'est plus valide (compte introuvable après une
+// réinitialisation de la base, jeton expiré...), on nettoie proprement le
+// stockage local plutôt que de laisser les requêtes suivantes échouer en
+// boucle avec un token mort.
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 401 && localStorage.getItem("cayorshop_customer_token")) {
+      localStorage.removeItem("cayorshop_customer_token");
+      localStorage.removeItem("cayorshop_customer");
+      // On ne force pas de redirection brutale : le panier et la navigation
+      // publique doivent rester utilisables même après ce nettoyage. Les
+      // pages qui exigent une connexion (ProtectedRoute) rediront d'elles-mêmes.
+    }
+    return Promise.reject(err);
+  }
+);
+
 // Instance admin : utilisée uniquement par l'espace d'administration.
 export const adminApi = axios.create({ baseURL: "/api" });
 

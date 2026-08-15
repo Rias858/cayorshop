@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Bike, MapPin, Clock } from "lucide-react";
+import { Plus, Pencil, Trash2, Bike, MapPin, Clock, Medal, Trophy } from "lucide-react";
 import { adminApi } from "../api/axios";
 import Loader from "../components/Loader";
 import { googleMapsLink, formatDateTime } from "../utils/format";
@@ -7,6 +7,7 @@ import { googleMapsLink, formatDateTime } from "../utils/format";
 const emptyForm = { name: "", phone: "", whatsapp: "", vehicle: "moto", password: "", status: "actif" };
 
 export default function Deliverers() {
+  const [tab, setTab] = useState("team");
   const [deliverers, setDeliverers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -73,6 +74,24 @@ export default function Deliverers() {
 
   return (
     <div>
+      <div className="flex gap-2 mb-5">
+        {[{ v: "team", l: "Équipe" }, { v: "ranking", l: "Classement" }].map((t) => (
+          <button
+            key={t.v}
+            onClick={() => setTab(t.v)}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              tab === t.v ? "bg-cayor-blue text-white" : "bg-black/5 dark:bg-white/10 text-cayor-charcoal/70 dark:text-cayor-sand/70"
+            }`}
+          >
+            {t.l}
+          </button>
+        ))}
+      </div>
+
+      {tab === "ranking" ? (
+        <Leaderboard deliverers={deliverers} />
+      ) : (
+      <>
       <div className="flex items-center justify-between mb-5">
         <p className="text-sm text-cayor-charcoal/60 dark:text-cayor-sand/60">{deliverers.length} livreur(s)</p>
         <button onClick={openCreate} className="btn-primary text-sm !py-2"><Plus size={16} /> Ajouter un livreur</button>
@@ -193,6 +212,62 @@ export default function Deliverers() {
           </div>
         </div>
       )}
+      </>
+      )}
+    </div>
+  );
+}
+
+function Leaderboard() {
+  const [period, setPeriod] = useState("week");
+  const [ranking, setRanking] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    adminApi.get("/deliverers/admin/leaderboard", { params: { period } })
+      .then((res) => setRanking(res.data.ranking))
+      .finally(() => setLoading(false));
+  }, [period]);
+
+  const medalColor = (i) => (i === 0 ? "#E8A33D" : i === 1 ? "#9CA3AF" : i === 2 ? "#B8462A" : null);
+
+  return (
+    <div>
+      <div className="flex gap-2 mb-4">
+        {[{ v: "week", l: "Cette semaine" }, { v: "month", l: "Ce mois" }, { v: "all", l: "Depuis toujours" }].map((p) => (
+          <button
+            key={p.v}
+            onClick={() => setPeriod(p.v)}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${period === p.v ? "bg-cayor-blue text-white" : "bg-black/5 dark:bg-white/10 text-cayor-charcoal/70 dark:text-cayor-sand/70"}`}
+          >
+            {p.l}
+          </button>
+        ))}
+      </div>
+      {loading ? (
+        <Loader label="Chargement du classement..." />
+      ) : (
+        <div className="card divide-y divide-black/5 dark:divide-white/5 max-w-lg">
+          {ranking.map((r, i) => (
+            <div key={r.id} className="p-4 flex items-center gap-3">
+              {medalColor(i) ? <Medal size={20} style={{ color: medalColor(i) }} /> : <span className="w-5 text-center text-sm font-bold text-cayor-charcoal/40 dark:text-cayor-sand/40">{i + 1}</span>}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold truncate">{r.name}</p>
+                <p className="text-xs text-cayor-charcoal/55 dark:text-cayor-sand/55">{r.phone} · {r.vehicle}</p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="font-display font-bold text-lg">{r.deliveries_count}</p>
+                <p className="text-[10px] text-cayor-charcoal/50 dark:text-cayor-sand/50">livraisons</p>
+              </div>
+            </div>
+          ))}
+          {ranking.length === 0 && <p className="text-center py-10 text-sm text-cayor-charcoal/50 dark:text-cayor-sand/50">Aucune donnée pour cette période.</p>}
+        </div>
+      )}
+      <p className="text-xs text-cayor-charcoal/45 dark:text-cayor-sand/45 mt-3 flex items-center gap-1.5">
+        <Trophy size={13} /> Ce classement est également visible par les livreurs eux-mêmes, pour encourager la performance.
+      </p>
     </div>
   );
 }

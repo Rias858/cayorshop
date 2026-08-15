@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, MapPin, Phone, Mail, CreditCard, Loader2, Bike, Navigation, ShieldCheck, Gift, Printer } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, Mail, CreditCard, Loader2, Bike, Navigation, ShieldCheck, Gift, Printer, Clock } from "lucide-react";
 import { adminApi } from "../api/axios";
 import Loader from "../components/Loader";
 import { formatPrice, formatDateTime, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS, googleMapsLink } from "../utils/format";
@@ -70,6 +70,11 @@ export default function OrderDetail() {
         </div>
         <div className="flex items-center gap-2">
           <Link to={`/admin/commandes/${id}/carte`} className="btn-outline text-sm !py-2"><Printer size={14} /> Carte de remerciement</Link>
+          {order.placed_after_hours === 1 && (
+            <span className="badge text-sm bg-cayor-coral/10 text-cayor-coral" title={`Traitement prévu le ${formatDateTime(order.expected_processing_at)}`}>
+              <Clock size={12} /> Hors horaires
+            </span>
+          )}
           <span className={`badge text-sm ${ORDER_STATUS_COLORS[order.status]}`}>{ORDER_STATUS_LABELS[order.status]}</span>
         </div>
       </div>

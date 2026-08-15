@@ -11,6 +11,8 @@ const FIELDS = [
   { key: "store_address", label: "Adresse" },
   { key: "wave_merchant_number", label: "Numéro marchand Wave" },
   { key: "orange_money_merchant_number", label: "Numéro marchand Orange Money" },
+  { key: "store_opening_time", label: "Heure d'ouverture (HH:MM)" },
+  { key: "store_closing_time", label: "Heure de fermeture (HH:MM)" },
   { key: "delivery_fee_thies", label: "Frais de livraison — Thiès (FCFA)", type: "number" },
   { key: "delivery_fee_other", label: "Frais de livraison — Hors Thiès (FCFA)", type: "number" },
   { key: "free_delivery_threshold", label: "Seuil de livraison gratuite (FCFA)", type: "number" },
@@ -48,6 +50,8 @@ export default function Settings() {
         <h2 className="font-semibold text-lg mb-1">Paramètres de la boutique</h2>
         <p className="text-sm text-cayor-charcoal/60 dark:text-cayor-sand/60 mb-4">
           Ces informations sont utilisées pour le calcul des frais de livraison et affichées sur le site public.
+          Les horaires déterminent le badge « hors horaires » affiché sur les commandes passées en dehors de
+          l'ouverture de la boutique (format 24h, ex : 08:30).
         </p>
         {FIELDS.map((f) => (
           <div key={f.key}>

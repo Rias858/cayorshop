@@ -3,6 +3,7 @@ const db = require("../db/database");
 const { requireAdmin, optionalCustomer, requireCustomer } = require("../middleware/auth");
 const { orderLimiter, sanitizeText } = require("../middleware/security");
 const { computePointsForAmount, creditOrderPoints, generateDeliveryCode } = require("../utils/loyalty");
+const { computeProcessingInfo } = require("../utils/hours");
 
 const router = express.Router();
 
@@ -96,6 +97,7 @@ router.post("/", orderLimiter, optionalCustomer, (req, res) => {
     const orderNumber = generateOrderNumber();
     const confirmationCode = generateDeliveryCode();
     const pointsEarned = computePointsForAmount(subtotal - discountAmount);
+    const { placedAfterHours, expectedProcessingAt } = computeProcessingInfo(settings);
 
     let finalNotes = notes || "";
     if (redemption?.type === "cadeau") {
@@ -108,11 +110,11 @@ router.post("/", orderLimiter, optionalCustomer, (req, res) => {
           (order_number, customer_id, customer_name, customer_phone, customer_email,
            delivery_address, commune, delivery_lat, delivery_lng, payment_method, payment_status, status,
            subtotal, delivery_fee, discount_amount, loyalty_redemption_id, total, notes,
-           delivery_confirmation_code, loyalty_points_earned)
+           delivery_confirmation_code, loyalty_points_earned, placed_after_hours, expected_processing_at)
          VALUES (@order_number, @customer_id, @customer_name, @customer_phone, @customer_email,
            @delivery_address, @commune, @delivery_lat, @delivery_lng, @payment_method, 'en_attente_paiement', 'en_attente',
            @subtotal, @delivery_fee, @discount_amount, @loyalty_redemption_id, @total, @notes,
-           @delivery_confirmation_code, @loyalty_points_earned)`
+           @delivery_confirmation_code, @loyalty_points_earned, @placed_after_hours, @expected_processing_at)`
       )
       .run({
         order_number: orderNumber,
@@ -133,6 +135,8 @@ router.post("/", orderLimiter, optionalCustomer, (req, res) => {
         notes: finalNotes || null,
         delivery_confirmation_code: confirmationCode,
         loyalty_points_earned: pointsEarned,
+        placed_after_hours: placedAfterHours ? 1 : 0,
+        expected_processing_at: expectedProcessingAt,
       });
 
     const orderId = orderInfo.lastInsertRowid;

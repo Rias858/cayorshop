@@ -55,3 +55,25 @@
 Boutique en ligne fonctionnelle : catalogue, panier, checkout (paiement à la livraison / Wave /
 Orange Money), compte client, suivi de commande, back-office admin (produits, catégories, commandes,
 clients, paramètres, tableau de bord), mode clair/sombre, design responsive.
+
+## v2.1 — Correctif critique + hub de livraison + classement + horaires
+
+### Correctif
+- **Bug critique corrigé** : une erreur "FOREIGN KEY constraint failed" survenait lors du passage
+  de commande lorsqu'un jeton (token) de connexion faisait référence à un compte client/admin/livreur
+  qui n'existait plus en base (typiquement après une réinitialisation de la base pendant qu'un
+  navigateur restait "connecté"). Les middlewares d'authentification vérifient désormais que le
+  compte encodé dans le token existe toujours avant de faire confiance à son identifiant ; dans le
+  cas contraire, une session expirée est proprement signalée (401) plutôt qu'un crash serveur brut.
+
+### Ajouts fonctionnels
+- **Hub de livraison partagé** : les commandes confirmées mais non assignées sont désormais visibles
+  par tous les livreurs actifs connectés simultanément. Le premier à accepter obtient la livraison
+  (réservation atomique côté serveur, sans risque de double-attribution).
+- **Classement des livreurs** : classement par nombre de livraisons confirmées, sur la semaine, le
+  mois ou depuis toujours — visible à la fois côté admin (page Livreurs) et côté livreur lui-même
+  (portail, onglet Classement), pour encourager la performance de l'équipe.
+- **Horaires d'ouverture de la boutique** : paramétrables depuis l'administration. Une commande
+  passée en dehors des horaires est marquée « hors horaires », avec calcul automatique de la
+  prochaine date de traitement, affiché au client (checkout et confirmation) et à l'administrateur
+  (liste et détail des commandes).

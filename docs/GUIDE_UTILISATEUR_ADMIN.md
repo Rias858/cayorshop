@@ -60,6 +60,12 @@ Menu **Livreurs** :
   connecter à son propre portail sur `/livreur/login`.
 - Suivez le nombre de livraisons en cours et complétées par chaque livreur, ainsi que sa dernière
   position partagée (si disponible).
+- Les commandes confirmées sans livreur assigné apparaissent automatiquement dans le **hub** du
+  portail livreur, visible par toute l'équipe : le premier livreur à l'accepter l'obtient, sans
+  intervention de votre part. L'assignation manuelle depuis le détail d'une commande reste possible
+  en complément.
+- L'onglet **Classement** affiche le nombre de livraisons confirmées par livreur (semaine, mois ou
+  depuis toujours), pour suivre et encourager la performance de l'équipe.
 - Désactivez un livreur (statut « Inactif ») pour suspendre temporairement son accès sans supprimer
   son historique.
 
@@ -93,7 +99,9 @@ commandes et le montant total dépensé — utile pour identifier vos meilleurs 
 ## 11. Paramètres de la boutique
 
 Menu **Paramètres** : ajustez les frais de livraison (Thiès / hors Thiès), le seuil de livraison
-gratuite, les **numéros marchands Wave et Orange Money** (affichés au client lors du paiement), ainsi
+gratuite, les **numéros marchands Wave et Orange Money** (affichés au client lors du paiement), les
+**horaires d'ouverture** de la boutique (une commande passée hors de ces horaires est signalée « hors
+horaires » avec sa date de traitement prévue, dans la liste et le détail des commandes), ainsi
 que les informations de contact affichées sur le site public.
 
 ## 12. Mode clair / sombre

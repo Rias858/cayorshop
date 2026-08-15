@@ -28,8 +28,19 @@ function slugify(str) {
     .replace(/(^-|-$)/g, "");
 }
 
+// Échappe les caractères spéciaux XML pour un SVG strictement valide
+// (certains lecteurs/moteurs de rendu stricts rejettent un XML mal formé,
+// par exemple un "&" non échappé dans un nom de catégorie comme "Mode & Chaussures")
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 // Génère une image SVG placeholder (dégradé + libellé) - 100% locale
 function makePlaceholder(filePath, label, colorA, colorB) {
+  const safeLabel = escapeXml(label);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
   <defs>
     <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -44,7 +55,7 @@ function makePlaceholder(filePath, label, colorA, colorB) {
   <rect width="700" height="700" fill="url(#g)"/>
   <rect width="700" height="700" fill="url(#p)"/>
   <text x="350" y="365" font-family="Arial, sans-serif" font-size="40" font-weight="700"
-        fill="#ffffff" text-anchor="middle" opacity="0.92">${label}</text>
+        fill="#ffffff" text-anchor="middle" opacity="0.92">${safeLabel}</text>
   <text x="350" y="410" font-family="Arial, sans-serif" font-size="20" font-weight="500"
         fill="#ffffff" text-anchor="middle" opacity="0.75">CayorShop</text>
 </svg>`;
@@ -276,6 +287,8 @@ const settings = {
   currency: "FCFA",
   wave_merchant_number: "+221 77 123 45 67",
   orange_money_merchant_number: "+221 78 123 45 67",
+  store_opening_time: "08:30",
+  store_closing_time: "20:00",
 };
 const setSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
 Object.entries(settings).forEach(([k, v]) => setSetting.run(k, v));

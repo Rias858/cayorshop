@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Truck, Smartphone, Loader2, MapPin, Tag, CheckCircle2 } from "lucide-react";
+import { Truck, Smartphone, Loader2, MapPin, Tag, CheckCircle2, Clock } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/axios";
@@ -27,6 +27,7 @@ export default function Checkout() {
   });
   const [location, setLocation] = useState(THIES_CENTER);
   const [settings, setSettings] = useState({});
+  const [storeStatus, setStoreStatus] = useState(null);
   const [loyaltyCode, setLoyaltyCode] = useState("");
   const [loyaltyCheck, setLoyaltyCheck] = useState(null); // { valid, message }
   const [submitting, setSubmitting] = useState(false);
@@ -34,6 +35,7 @@ export default function Checkout() {
 
   useEffect(() => {
     api.get("/settings").then((res) => setSettings(res.data));
+    api.get("/settings/store-status").then((res) => setStoreStatus(res.data)).catch(() => {});
   }, []);
 
   const isThies = form.commune && !form.commune.toLowerCase().includes("hors");
@@ -271,6 +273,15 @@ export default function Checkout() {
             {pointsToEarn > 0 && (
               <p className="text-xs text-cayor-gold bg-cayor-goldSoft dark:bg-cayor-gold/10 rounded-md p-2.5 mt-3 text-center">
                 🎁 Vous gagnerez <strong>{pointsToEarn} points Teranga</strong> à la livraison confirmée
+              </p>
+            )}
+            {storeStatus && !storeStatus.isOpen && (
+              <p className="text-xs text-cayor-charcoal/70 dark:text-cayor-sand/70 bg-cayor-blueSoft dark:bg-cayor-blue/10 rounded-md p-2.5 mt-3 flex items-start gap-1.5">
+                <Clock size={14} className="shrink-0 mt-0.5" />
+                <span>
+                  La boutique est actuellement fermée (ouverture {storeStatus.opensAtLabel} – {storeStatus.closesAtLabel}).
+                  Votre commande sera prise en compte et traitée dès la prochaine ouverture.
+                </span>
               </p>
             )}
             <button type="submit" disabled={submitting} className="btn-accent w-full mt-4">

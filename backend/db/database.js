@@ -131,6 +131,8 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_confirmed_at       TEXT,
   loyalty_points_earned       INTEGER DEFAULT 0,
   loyalty_points_credited     INTEGER DEFAULT 0,
+  placed_after_hours          INTEGER DEFAULT 0,
+  expected_processing_at      TEXT,
   created_at                  TEXT DEFAULT (datetime('now')),
   updated_at                  TEXT DEFAULT (datetime('now'))
 );

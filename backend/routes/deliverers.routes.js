@@ -101,6 +101,51 @@ router.delete("/:id", requireAdmin, (req, res) => {
 // PORTAIL LIVREUR (mobile web)
 // ---------------------------------------------------------------------------
 
+// Hub des livraisons disponibles : toute commande confirmée mais pas encore
+// assignée à un livreur est visible par TOUS les livreurs actifs, qui
+// peuvent la "réserver" (premier arrivé, premier servi).
+router.get("/me/hub", requireDeliverer, (req, res) => {
+  const orders = db
+    .prepare(
+      `SELECT * FROM orders WHERE status = 'confirmee' AND deliverer_id IS NULL
+       ORDER BY created_at ASC LIMIT 40`
+    )
+    .all();
+  const withItems = orders.map((o) => ({
+    ...o,
+    items: db.prepare("SELECT * FROM order_items WHERE order_id = ?").all(o.id),
+  }));
+  res.json(withItems);
+});
+
+// Réservation d'une commande disponible dans le hub. L'opération est
+// atomique : la mise à jour ne réussit QUE si aucun autre livreur n'a déjà
+// pris la commande entre-temps (deliverer_id IS NULL au moment précis de
+// l'écriture). En cas de conflit, un code 409 est renvoyé pour que
+// l'interface puisse afficher un message clair et rafraîchir la liste.
+router.put("/me/orders/:id/claim", requireDeliverer, (req, res) => {
+  const order = db.prepare("SELECT * FROM orders WHERE id = ?").get(req.params.id);
+  if (!order) return res.status(404).json({ message: "Commande introuvable." });
+  if (order.status !== "confirmee" || order.deliverer_id !== null) {
+    return res.status(409).json({ message: "Cette commande a déjà été prise en charge par un autre livreur." });
+  }
+
+  const result = db
+    .prepare(
+      `UPDATE orders SET deliverer_id = ?, deliverer_assigned_at = datetime('now'),
+        status = 'expediee', updated_at = datetime('now')
+       WHERE id = ? AND deliverer_id IS NULL AND status = 'confirmee'`
+    )
+    .run(req.deliverer.id, req.params.id);
+
+  if (result.changes === 0) {
+    return res.status(409).json({ message: "Cette commande a déjà été prise en charge par un autre livreur." });
+  }
+
+  const updated = db.prepare("SELECT * FROM orders WHERE id = ?").get(req.params.id);
+  res.json(updated);
+});
+
 // Commandes qui me sont assignées et en cours de livraison
 router.get("/me/deliveries", requireDeliverer, (req, res) => {
   const orders = db
@@ -148,6 +193,38 @@ router.put("/me/orders/:id/confirm", requireDeliverer, (req, res) => {
 
   const updated = db.prepare("SELECT * FROM orders WHERE id = ?").get(order.id);
   res.json(updated);
+});
+
+// ---------------------------------------------------------------------------
+// CLASSEMENT DES LIVREURS — encourage la performance (semaine / mois / tout)
+// ---------------------------------------------------------------------------
+function buildLeaderboard(period) {
+  const windowClause =
+    period === "week" ? "AND o.customer_confirmed_at >= datetime('now', '-7 days')"
+    : period === "month" ? "AND o.customer_confirmed_at >= datetime('now', '-30 days')"
+    : "";
+  return db
+    .prepare(
+      `SELECT d.id, d.name, d.phone, d.vehicle, COUNT(o.id) AS deliveries_count
+       FROM deliverers d
+       LEFT JOIN orders o ON o.deliverer_id = d.id AND o.status = 'livree' ${windowClause}
+       GROUP BY d.id
+       ORDER BY deliveries_count DESC, d.name ASC
+       LIMIT 20`
+    )
+    .all();
+}
+
+// Accessible aux livreurs (pour se situer et se motiver)
+router.get("/me/leaderboard", requireDeliverer, (req, res) => {
+  const period = ["week", "month", "all"].includes(req.query.period) ? req.query.period : "week";
+  res.json({ period, ranking: buildLeaderboard(period) });
+});
+
+// Accessible à l'admin (vue de pilotage de l'équipe)
+router.get("/admin/leaderboard", requireAdmin, (req, res) => {
+  const period = ["week", "month", "all"].includes(req.query.period) ? req.query.period : "week";
+  res.json({ period, ranking: buildLeaderboard(period) });
 });
 
 module.exports = router;
